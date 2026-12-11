@@ -17,12 +17,17 @@ interface GalleryImageItem {
 
 interface GalleryLightboxProps {
   image: GalleryImageItem;
+  open: boolean;
   onClose: () => void;
+  /** 淡出動畫結束後才通知父層卸載，避免關閉時畫面瞬間消失 */
+  onExited: () => void;
 }
 
 const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   image,
+  open,
   onClose,
+  onExited,
 }) => {
   const displaySrc =
     image.src && image.src.includes("w=800")
@@ -31,7 +36,7 @@ const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
 
   return (
     <Modal
-      open={!!image}
+      open={open}
       onClose={onClose}
       closeAfterTransition
       slots={{ backdrop: Backdrop }}
@@ -43,7 +48,7 @@ const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
         p: 2,
       }}
     >
-      <Fade in={!!image} timeout={300}>
+      <Fade in={open} timeout={300} onExited={onExited}>
         <Box
           sx={{
             position: "relative",
@@ -80,7 +85,8 @@ const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 display: "block",
                 justifySelf: "center",
               }}
-              loading="lazy"
+              // 父層已預先下載並解碼，這裡直接顯示
+              decoding="sync"
             />
             <Box
               sx={{

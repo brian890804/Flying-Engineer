@@ -1,10 +1,29 @@
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
-import { Box, Container, Typography } from "@mui/material";
+import {
+  Box,
+  CircularProgress,
+  Container,
+  IconButton,
+  Typography,
+} from "@mui/material";
 import { animated, useSpring } from "@react-spring/web";
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
-const GalleryLightbox = lazy(() => import("./GalleryLightbox"));
+const loadLightbox = () => import("./GalleryLightbox");
+const GalleryLightbox = lazy(loadLightbox);
+
+// 先把大圖下載並解碼完成，燈箱打開時圖片已有正確尺寸，不會從 0 突然撐開
+const preloadImage = (src: string) =>
+  new Promise<void>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.decode) img.decode().then(() => resolve(), () => resolve());
+      else resolve();
+    };
+    img.onerror = () => resolve();
+    img.src = src;
+  });
 
 // 圖片檔名 → 打包後網址（只取 URL 字串，不會把圖片塞進 JS）。
 // 用 import.meta.glob 而非 new URL(..., import.meta.url)，預渲染（SSR）時才會得到正確網址。
@@ -80,6 +99,7 @@ interface GalleryImageProps {
   image: (typeof GALLERY_IMAGES)[0] & { alt?: string };
   index: number;
   inView: boolean;
+  loading: boolean;
   onOpen: () => void;
 }
 
@@ -87,6 +107,7 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
   image,
   index,
   inView,
+  loading,
   onOpen,
 }) => {
   const [hovered, setHovered] = useState(false);
@@ -137,12 +158,10 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
       <Box
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        onClick={onOpen}
         sx={{
           position: "relative",
           overflow: "hidden",
           borderRadius: 2,
-          cursor: "pointer",
           backgroundColor: "#E8D9C8",
         }}
       >
@@ -193,16 +212,11 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
             flexDirection: "column",
             justifyContent: "flex-end",
             padding: "20px",
+            paddingRight: "72px",
+            pointerEvents: "none",
           }}
         >
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-            }}
-          >
-            <Box>
+          <Box>
               <Typography
                 sx={{
                   color: "#C4956A",
@@ -219,10 +233,36 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
               >
                 {image.caption}
               </Typography>
-            </Box>
-            <ZoomInIcon sx={{ color: "#FAF7F4", fontSize: 28 }} />
           </Box>
         </animated.div>
+
+        {/* 只有這顆按鈕會打開燈箱；觸控裝置沒有 hover，所以一直顯示 */}
+        <IconButton
+          onClick={onOpen}
+          disabled={loading}
+          aria-label={`放大查看：${image.caption}`}
+          sx={{
+            position: "absolute",
+            right: 14,
+            bottom: 14,
+            width: 44,
+            height: 44,
+            color: "#FAF7F4",
+            backgroundColor: "rgba(61,43,31,0.55)",
+            opacity: hovered || loading ? 1 : 0,
+            transition: "opacity 0.25s ease, background-color 0.2s ease",
+            "&:hover": { backgroundColor: "#7B5035" },
+            "&:focus-visible": { opacity: 1 },
+            "&.Mui-disabled": { color: "#FAF7F4" },
+            "@media (hover: none)": { opacity: 1 },
+          }}
+        >
+          {loading ? (
+            <CircularProgress size={20} sx={{ color: "#FAF7F4" }} />
+          ) : (
+            <ZoomInIcon sx={{ fontSize: 26 }} />
+          )}
+        </IconButton>
       </Box>
     </animated.div>
   );
@@ -235,6 +275,19 @@ const Gallery: React.FC = () => {
   const [selectedImage, setSelectedImage] = useState<
     (typeof GALLERY_IMAGES)[0] | null
   >(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [loadingIndex, setLoadingIndex] = useState<number | null>(null);
+
+  const openLightbox = async (
+    index: number,
+    item: (typeof GALLERY_IMAGES)[0],
+  ) => {
+    setLoadingIndex(index);
+    await Promise.all([preloadImage(item.src), loadLightbox()]);
+    setLoadingIndex(null);
+    setSelectedImage(item);
+    setLightboxOpen(true);
+  };
 
   useEffect(() => {
     const el = gridRef.current;
@@ -323,7 +376,7 @@ const Gallery: React.FC = () => {
                 lineHeight: 1.8,
               }}
             >
-              每個案例都是我們對品質的承諾，點擊圖片查看施工詳情。
+              每個案例都是我們對品質的承諾，點右下角放大鏡看施工過程。
             </Typography>
           </Box>
         </animated.div>
@@ -350,8 +403,9 @@ const Gallery: React.FC = () => {
                 image={{ ...image, src: resolvedThumb }}
                 index={index}
                 inView={gridInView}
+                loading={loadingIndex === index}
                 onOpen={() =>
-                  setSelectedImage({
+                  openLightbox(index, {
                     ...image,
                     src:
                       (image.detailSrc && galleryUrlMap[image.detailSrc]) ||
@@ -368,7 +422,9 @@ const Gallery: React.FC = () => {
         <Suspense fallback={null}>
           <GalleryLightbox
             image={selectedImage}
-            onClose={() => setSelectedImage(null)}
+            open={lightboxOpen}
+            onClose={() => setLightboxOpen(false)}
+            onExited={() => setSelectedImage(null)}
           />
         </Suspense>
       )}

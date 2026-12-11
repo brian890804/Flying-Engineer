@@ -275,7 +275,7 @@ const Hero: React.FC = () => {
               "50%": { transform: "translateX(-50%) translateY(8px)" },
             },
           }}
-          onClick={() => scrollTo("services")}
+          onClick={() => scrollTo("gallery")}
         >
           <Typography
             sx={{
