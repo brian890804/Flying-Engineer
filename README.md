@@ -14,20 +14,21 @@
 ## 專案重點
 
 - 靜態在地頁：放在 `public/keelung/`, `public/taipei/`, `public/newtaipei/`, `public/taoyuan/`，每頁含獨立 head meta、OG、JSON‑LD，方便直接被搜尋引擎抓取。
-- sitemap 與 robots：`public/sitemap.xml` 與 `public/robots.txt` 已配置，並由 `scripts/generate-sitemap.js` 產生/更新。
-- 關鍵字策略：已由關鍵字堆砌調整為聚焦四城（基隆/台北/新北/桃園）與主要服務字詞，相關設定在 `src/seo/keywords.ts`。
+- 首頁預渲染：`pnpm build` 會用 `src/entry-server.tsx` 把首頁渲染成完整 HTML 寫回 `dist/index.html`（`scripts/prerender.js`），不執行 JavaScript 的爬蟲（Bing、GPTBot、Perplexity 等）也讀得到內容；瀏覽器端再以 `hydrateRoot` 接手。
+- sitemap 與 robots：`scripts/generate-sitemap.js` 在 build 時輸出 `dist/sitemap.xml`（首頁 + 4 個地區頁 + 英文地區頁，含 hreflang）；`public/robots.txt` 指向它。
+- 分享圖：`public/og-image.jpg`（1200×630，由 `public/og-image.svg` 轉出；Facebook、LINE、X 不支援 SVG 分享圖）。
+- 首頁 FAQ：`src/components/Faq.tsx` 同時輸出頁面上的問答與 FAQPage JSON‑LD，兩邊內容不會不一致。
 
 ## 重要檔案
 
-- [public/index.html](public/index.html) — 全站 head（meta / OG / JSON‑LD / gtag）
-- [public/sitemap.xml](public/sitemap.xml)
+- [index.html](index.html) — 首頁 head（meta / OG / JSON‑LD / gtag）
+- [src/entry-server.tsx](src/entry-server.tsx) / [scripts/prerender.js](scripts/prerender.js) — 首頁預渲染
 - [public/robots.txt](public/robots.txt)
 - [scripts/generate-sitemap.js](scripts/generate-sitemap.js)
 - [public/keelung/index.html](public/keelung/index.html)
 - [public/taipei/index.html](public/taipei/index.html)
 - [public/newtaipei/index.html](public/newtaipei/index.html)
 - [public/taoyuan/index.html](public/taoyuan/index.html)
-- [src/seo/keywords.ts](src/seo/keywords.ts)
 - [src/components/Footer.tsx](src/components/Footer.tsx)
 - [src/components/Hero.tsx](src/components/Hero.tsx)
 
@@ -38,16 +39,11 @@
 ```bash
 pnpm install
 pnpm start       # 啟動 Vite 開發伺服器，請看終端列出的埠（預設 5173）
-pnpm build       # 建置靜態檔案到 dist/
+pnpm build       # 建置靜態檔案到 dist/（含首頁預渲染與 sitemap）
 pnpm run preview # 若要預覽 build 的內容
 ```
 
-若要（重新）產生 sitemap：
-
-```bash
-node scripts/generate-sitemap.js
-# 會輸出或覆寫 public/sitemap.xml
-```
+sitemap 會在 `pnpm build` 時自動輸出到 `dist/sitemap.xml`；新增頁面時請一併更新 `scripts/generate-sitemap.js` 裡的清單（列出的頁面不存在時 build 會失敗）。
 
 本地檢查某個靜態頁是否可被抓取（示例）：
 

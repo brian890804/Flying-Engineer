@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.5",
@@ -26,8 +27,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build && tsc -b && pnpm run postbuild",
-    "postbuild": "node scripts/generate-sitemap.js",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && tsc -b && node scripts/prerender.js && node scripts/generate-sitemap.js",
     "preview": "vite preview",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
@@ -36,6 +36,7 @@
     "heic:webp": "node scripts/heic-to-webp.js -- --src=src/assests --width=1024 --quality=80 --replace=false"
   },
   "devDependencies": {
+    "@emotion/server": "^11.11.0",
     "@vitejs/plugin-react": "^5.0.0",
     "heic-convert": "^2.1.0",
     "png-to-ico": "^1.0.0",

@@ -6,22 +6,15 @@ import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 const GalleryLightbox = lazy(() => import("./GalleryLightbox"));
 
-// Lazy and eager maps for gallery assets under `src/assets/gallery`.
-const galleryModules = import.meta.glob(
+// 圖片檔名 → 打包後網址（只取 URL 字串，不會把圖片塞進 JS）。
+// 用 import.meta.glob 而非 new URL(..., import.meta.url)，預渲染（SSR）時才會得到正確網址。
+const galleryUrlMap: Record<string, string> = {};
+const _galleryUrls = import.meta.glob<string>(
   "../assets/gallery/*.{webp,jpg,jpeg,png}",
+  { eager: true, import: "default" },
 );
-
-let galleryEagerMap: Record<string, string> = {};
-try {
-  const _eager = import.meta.globEager(
-    "../assets/gallery/*.{webp,jpg,jpeg,png}",
-  ) as Record<string, any>;
-  for (const p in _eager) {
-    const name = p.replace("../assets/gallery/", "");
-    galleryEagerMap[name] = _eager[p]?.default ?? _eager[p];
-  }
-} catch (e) {
-  galleryEagerMap = {};
+for (const p in _galleryUrls) {
+  galleryUrlMap[p.replace("../assets/gallery/", "")] = _galleryUrls[p];
 }
 
 const GALLERY_IMAGES = [
@@ -98,11 +91,7 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
 }) => {
   const [hovered, setHovered] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const initialThumb =
-    image.detailSrc && galleryEagerMap[image.detailSrc]
-      ? galleryEagerMap[image.detailSrc]
-      : null;
-  const [localThumb, setLocalThumb] = useState<string | null>(initialThumb);
+  const [localThumb, setLocalThumb] = useState<string | null>(null);
   const [imgLoaded, setImgLoaded] = useState<boolean>(false);
 
   const cardSpring = useSpring({
@@ -118,6 +107,12 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
     opacity: hovered ? 1 : 0,
     config: { tension: 280, friction: 60 },
   });
+
+  // 預渲染的 <img> 可能在 hydrate 前就載完，此時 onLoad 不會再觸發
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el?.complete && el.naturalWidth > 0) setImgLoaded(true);
+  }, []);
 
   useEffect(() => {
     if (localThumb) return; // already have eager thumb
@@ -135,7 +130,7 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [image.detailSrc, localThumb]);
+  }, [image.src, localThumb]);
 
   return (
     <animated.div style={{ ...cardSpring, position: "relative" }}>
@@ -161,7 +156,7 @@ const GalleryImage: React.FC<GalleryImageProps> = ({
           src={localThumb ?? image.src}
           alt={image.alt ?? image.caption}
           onLoad={() => setImgLoaded(true)}
-          loading={initialThumb ? "eager" : "lazy"}
+          loading="lazy"
           width={800}
           height={600}
           sx={{
@@ -347,9 +342,7 @@ const Gallery: React.FC = () => {
           }}
         >
           {GALLERY_IMAGES.map((image, index) => {
-            const resolvedThumb =
-              galleryEagerMap[image.src] ??
-              new URL(`../assets/gallery/${image.src}`, import.meta.url).href;
+            const resolvedThumb = galleryUrlMap[image.src];
 
             return (
               <GalleryImage
@@ -357,32 +350,14 @@ const Gallery: React.FC = () => {
                 image={{ ...image, src: resolvedThumb }}
                 index={index}
                 inView={gridInView}
-                onOpen={() => {
-                  // Prefer eager path (already available) to avoid extra async delay.
-                  if (image.detailSrc && galleryEagerMap[image.detailSrc]) {
-                    setSelectedImage({
-                      ...image,
-                      src: galleryEagerMap[image.detailSrc],
-                    });
-                    return;
-                  }
-                  const importPath = `../assets/gallery/${image.detailSrc}`;
-                  const importer = (galleryModules as any)[importPath];
-                  if (importer) {
-                    importer()
-                      .then((mod: any) =>
-                        setSelectedImage({
-                          ...image,
-                          src: mod?.default ?? mod,
-                        }),
-                      )
-                      .catch(() =>
-                        setSelectedImage({ ...image, src: resolvedThumb }),
-                      );
-                  } else {
-                    setSelectedImage({ ...image, src: resolvedThumb });
-                  }
-                }}
+                onOpen={() =>
+                  setSelectedImage({
+                    ...image,
+                    src:
+                      (image.detailSrc && galleryUrlMap[image.detailSrc]) ||
+                      resolvedThumb,
+                  })
+                }
               />
             );
           })}

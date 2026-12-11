@@ -195,7 +195,7 @@ const Contact: React.FC = () => {
                 <Box
                   key={item.label}
                   component={idx === 0 ? "a" : "div"}
-                  href={idx === 0 ? `tel:${item.value}` : undefined}
+                  href={idx === 0 ? "tel:0978919652" : undefined}
                   sx={{
                     display: "flex",
                     gap: 2.5,
@@ -236,32 +236,17 @@ const Contact: React.FC = () => {
                     >
                       {item.label}
                     </Typography>
-                    {item.label === "聯絡電話" ? (
-                      <Typography
-                        component="a"
-                        href="tel:0978919652"
-                        sx={{
-                          color: "#FAF7F4",
-                          fontWeight: 700,
-                          fontSize: "1.05rem",
-                          mb: 0.2,
-                          textDecoration: "none",
-                        }}
-                      >
-                        {item.value}
-                      </Typography>
-                    ) : (
-                      <Typography
-                        sx={{
-                          color: "#FAF7F4",
-                          fontWeight: 700,
-                          fontSize: "1.05rem",
-                          mb: 0.2,
-                        }}
-                      >
-                        {item.value}
-                      </Typography>
-                    )}
+                    {/* 電話卡片外層已是 <a>，這裡不能再包 <a>（巢狀連結會破壞 HTML 結構） */}
+                    <Typography
+                      sx={{
+                        color: "#FAF7F4",
+                        fontWeight: 700,
+                        fontSize: "1.05rem",
+                        mb: 0.2,
+                      }}
+                    >
+                      {item.value}
+                    </Typography>
                     <Typography sx={{ color: "#D9B090", fontSize: "0.85rem" }}>
                       {item.sub}
                     </Typography>

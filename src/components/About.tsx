@@ -5,6 +5,7 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import { Box, Container, Typography } from "@mui/material";
 import { animated, useSpring } from "@react-spring/web";
 import React, { useEffect, useRef, useState } from "react";
+import aboutImg from "../assets/about/about.jpg";
 import {
   useCountAnimation,
   useScrollAnimation,
@@ -241,7 +242,7 @@ const About: React.FC = () => {
           >
             <Box
               component="img"
-              src={new URL(`../assets/about/about.jpg`, import.meta.url).href}
+              src={aboutImg}
               alt="飛翔泥水匠專業泥作改修施工現場，基隆泥作工程強化作業"
               sx={{
                 width: "100%",

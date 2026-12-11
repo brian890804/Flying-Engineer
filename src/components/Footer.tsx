@@ -3,6 +3,27 @@ import { Box, Container, Typography, Divider } from "@mui/material";
 import HomeRepairServiceIcon from "@mui/icons-material/HomeRepairService";
 import PhoneIcon from "@mui/icons-material/Phone";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import FacebookIcon from "@mui/icons-material/Facebook";
+import InstagramIcon from "@mui/icons-material/Instagram";
+import GoogleIcon from "@mui/icons-material/Google";
+
+const SOCIAL_LINKS = [
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/p/%E6%B3%A5%E4%BD%9C-%E6%9A%90%E7%BF%94%E9%A3%9B%E7%BF%94%E6%B3%A5%E6%B0%B4%E5%8C%A0-61560625242556/",
+    Icon: FacebookIcon,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/c0978919652/",
+    Icon: InstagramIcon,
+  },
+  {
+    label: "Google 商家",
+    href: "https://share.google/qdDmtyUFBvFoPcyNG",
+    Icon: GoogleIcon,
+  },
+];
 
 const SERVICES_LINKS = [
   "泥作工程",
@@ -96,6 +117,26 @@ const Footer: React.FC = () => {
                 基隆・台北・新北・桃園
               </Typography>
             </Box>
+            <Box sx={{ display: "flex", gap: 1.5, mt: 2 }}>
+              {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+                <Box
+                  key={label}
+                  component="a"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`飛翔泥水匠 ${label}`}
+                  sx={{
+                    color: "rgba(250,247,244,0.55)",
+                    display: "inline-flex",
+                    transition: "color 0.2s",
+                    "&:hover": { color: "#D9B090" },
+                  }}
+                >
+                  <Icon sx={{ fontSize: 24 }} />
+                </Box>
+              ))}
+            </Box>
           </Box>
 
           {/* Services column */}
@@ -149,6 +190,7 @@ const Footer: React.FC = () => {
                 { label: "服務項目", id: "services" },
                 { label: "精選案例", id: "gallery" },
                 { label: "關於我們", id: "about" },
+                { label: "常見問題", id: "faq" },
                 { label: "聯絡我們", id: "contact" },
               ].map((link) => (
                 <Typography

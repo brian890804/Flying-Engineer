@@ -21,7 +21,7 @@
   <!-- Subtitle -->
   <text x="122" y="340" font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="32" font-weight="500" fill="#C4956A" letter-spacing="4">專業泥作改修・磁磚改修・廁所改修・防水工程</text>
   <!-- Area -->
-  <text x="122" y="395" font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="26" fill="rgba(250,247,244,0.7)" letter-spacing="2">基隆・台北（汐止・內湖）・新北・桃園</text>
+  <text x="122" y="395" font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="26" fill="rgba(250,247,244,0.7)" letter-spacing="2">基隆・台北（內湖）・新北（汐止）・桃園</text>
   <!-- Bottom bar -->
   <rect x="0" y="570" width="1200" height="60" fill="url(#accent)"/>
   <text x="600" y="608" font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="22" fill="#FAF7F4" text-anchor="middle" font-weight="700" letter-spacing="3">20年+專業施工 · 免費到府估價 · 品質保證</text>
