@@ -17,9 +17,14 @@ const globalStyles = (
   <GlobalStyles
     styles={{
       html: { scrollBehavior: "smooth" },
+      // 文字不能被反白選取（只擋一般使用者，無法防止檢視原始碼複製）
+      body: {
+        WebkitUserSelect: "none",
+        userSelect: "none",
+        WebkitTouchCallout: "none",
+      },
       // 錨點跳轉時不要被固定的 header 擋住
       "section[id]": { scrollMarginTop: 72 },
-      "::selection": { backgroundColor: C.sandLight, color: C.ink },
       // 鍵盤操作時清楚的焦點框（滑鼠點擊不顯示）
       ":focus-visible": {
         outline: `3px solid ${C.clay}`,

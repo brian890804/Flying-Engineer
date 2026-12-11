@@ -16,6 +16,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: #faf7f4;
   color: #3d2b1f;
+  /* 文字不能被反白選取（只擋一般使用者，無法防止檢視原始碼複製） */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 img {

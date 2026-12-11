@@ -2,6 +2,7 @@
 import FacebookIcon from "@mui/icons-material/Facebook";
 import GoogleIcon from "@mui/icons-material/Google";
 import InstagramIcon from "@mui/icons-material/Instagram";
+import ThreadsIcon from "./ThreadsIcon";
 
 export const PHONE_DISPLAY = "0978-919-652";
 export const PHONE_TEL = "tel:0978919652";
@@ -22,6 +23,11 @@ export const SOCIAL_LINKS = [
     label: "Instagram",
     href: "https://www.instagram.com/c0978919652/",
     Icon: InstagramIcon,
+  },
+  {
+    label: "Threads",
+    href: "https://www.threads.com/@c0978919652",
+    Icon: ThreadsIcon,
   },
   {
     label: "Google 商家",

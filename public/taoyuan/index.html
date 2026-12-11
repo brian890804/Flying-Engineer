@@ -65,6 +65,7 @@
     "sameAs": [
       "https://www.facebook.com/p/%E6%B3%A5%E4%BD%9C-%E6%9A%90%E7%BF%94%E9%A3%9B%E7%BF%94%E6%B3%A5%E6%B0%B4%E5%8C%A0-61560625242556/",
       "https://www.instagram.com/c0978919652/",
+      "https://www.threads.com/@c0978919652",
       "https://share.google/qdDmtyUFBvFoPcyNG"
     ],
     "image": "https://flying-engineer.com.tw/og-image.jpg",
@@ -217,7 +218,16 @@
             color: var(--accent);
             text-decoration: none
         }
+    
+        /* 文字不能被反白選取（只擋一般使用者，無法防止檢視原始碼複製） */
+        body {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none
+        }
     </style>
+    <!-- 正式網站擋開發者工具快捷鍵與右鍵；本機開發不攔截 -->
+    <script src="/protect.js" defer></script>
 </head>
 
 <body>
