@@ -14,10 +14,10 @@
 ## 專案重點
 
 - 靜態在地頁：放在 `public/keelung/`, `public/taipei/`, `public/newtaipei/`, `public/taoyuan/`，每頁含獨立 head meta、OG、JSON‑LD，方便直接被搜尋引擎抓取。
-- 首頁預渲染：`pnpm build` 會用 `src/entry-server.tsx` 把首頁渲染成完整 HTML 寫回 `dist/index.html`（`scripts/prerender.js`），不執行 JavaScript 的爬蟲（Bing、GPTBot、Perplexity 等）也讀得到內容；瀏覽器端再以 `hydrateRoot` 接手。
+- 首頁預渲染：`pnpm build` 會用 `src/entry-server.tsx` 把首頁渲染成完整 HTML 寫回 `dist/index.html`（`scripts/prerender.js`），不執行 JavaScript 的爬蟲（Bing、GPTBot、Perplexity 等）也讀得到內容；瀏覽器端再以 `hydrateRoot` 接手。若首頁 `index.html` 出現 `noindex`，build 會直接失敗，避免首頁被移出搜尋結果。
 - sitemap 與 robots：`scripts/generate-sitemap.js` 在 build 時輸出 `dist/sitemap.xml`（首頁 + 4 個地區頁 + 英文地區頁，含 hreflang）；`public/robots.txt` 指向它。
 - 分享圖：`public/og-image.jpg`（1200×630，由 `public/og-image.svg` 轉出；Facebook、LINE、X 不支援 SVG 分享圖）。
-- 首頁 FAQ：`src/components/Faq.tsx` 同時輸出頁面上的問答與 FAQPage JSON‑LD，兩邊內容不會不一致。
+- 首頁 FAQ：`src/sections/Faq.tsx` 同時輸出頁面上的問答與 FAQPage JSON‑LD，兩邊內容不會不一致。
 
 ## 重要檔案
 
@@ -29,8 +29,11 @@
 - [public/taipei/index.html](public/taipei/index.html)
 - [public/newtaipei/index.html](public/newtaipei/index.html)
 - [public/taoyuan/index.html](public/taoyuan/index.html)
-- [src/components/Footer.tsx](src/components/Footer.tsx)
-- [src/components/Hero.tsx](src/components/Hero.tsx)
+- [src/App.tsx](src/App.tsx) — 首頁各區塊組合、全域樣式
+- [src/sections/](src/sections/) — 首頁各區塊（Header、Hero、Works、Services、Process、About、Areas、Faq、Contact、Footer、MobileBar）
+- [src/data/](src/data/) — 電話、營業時間、社群連結、案例、服務、FAQ 等文案資料
+- [src/theme.ts](src/theme.ts) — 色票與 MUI 主題
+- [public/protect.js](public/protect.js) — 正式網站擋開發者工具快捷鍵與右鍵（本機不攔截）
 
 ## 快速開始 (Local development)
 
@@ -75,10 +78,9 @@ curl -I http://localhost:5173/taipei/
 
 ## 建議的下一步（優先順序）
 
-1. 把首頁與 footer 加上指向四個在地頁的內部連結（增加發現與權重） — 編輯 `src/components/Footer.tsx` 與 `src/components/Hero.tsx`。
-2. 登入 GSC 並提交 sitemap，確認沒有 `noindex` 或 robots 阻擋關鍵頁面。
-3. 使用 Google 的 URL 檢查與 Rich Results Test 驗證 JSON‑LD。
-4. 蒐集在地引用（Google 商家、在地目錄、評論），強化排名信號。
+1. 登入 GSC 並提交 sitemap，確認沒有 `noindex` 或 robots 阻擋關鍵頁面。
+2. 使用 Google 的 URL 檢查與 Rich Results Test 驗證 JSON‑LD。
+3. 蒐集在地引用（Google 商家、在地目錄、評論），強化排名信號。
 
 ## 常見問題（FAQ）
 

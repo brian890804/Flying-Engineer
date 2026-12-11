@@ -1,4 +1,4 @@
-// 商家基本資料（V1、V2 共用）
+// 商家基本資料
 import FacebookIcon from "@mui/icons-material/Facebook";
 import GoogleIcon from "@mui/icons-material/Google";
 import InstagramIcon from "@mui/icons-material/Instagram";

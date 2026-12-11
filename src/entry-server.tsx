@@ -1,29 +1,22 @@
-// 只在 build 時給 scripts/prerender.js 使用：把頁面輸出成靜態 HTML，
+// 只在 build 時給 scripts/prerender.js 使用：把首頁輸出成靜態 HTML，
 // 讓不執行 JavaScript 的爬蟲（Bing、GPTBot、Perplexity 等）也讀得到完整內容。
 import { CacheProvider } from "@emotion/react";
 import createEmotionServer from "@emotion/server/create-instance";
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import App from "./App";
 import createEmotionCache from "./ssr/createEmotionCache";
-import V2App from "./v2/V2App";
 
-const PAGES: Record<string, () => ReactNode> = {
-  home: () => <App prerendered />,
-  v2: () => <V2App />,
-};
-
-export async function render(
-  page: keyof typeof PAGES = "home",
-): Promise<{ html: string; styles: string }> {
+export async function render(): Promise<{ html: string; styles: string }> {
   const cache = createEmotionCache();
   const { extractCriticalToChunks, constructStyleTagsFromChunks } =
     createEmotionServer(cache);
 
-  // prerenderToNodeStream 會等所有 lazy / Suspense 內容都載入後才輸出
   const { prelude } = await prerenderToNodeStream(
     <StrictMode>
-      <CacheProvider value={cache}>{PAGES[page]()}</CacheProvider>
+      <CacheProvider value={cache}>
+        <App />
+      </CacheProvider>
     </StrictMode>,
   );
 

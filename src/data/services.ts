@@ -1,4 +1,4 @@
-// 服務項目文案（V1、V2 共用）
+// 服務項目文案
 import type SvgIcon from "@mui/material/SvgIcon";
 import ApartmentIcon from "@mui/icons-material/Apartment";
 import ConstructionIcon from "@mui/icons-material/Construction";
