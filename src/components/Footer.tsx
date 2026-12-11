@@ -1,29 +1,10 @@
 import React from "react";
 import { Box, Container, Typography, Divider } from "@mui/material";
+import { SOCIAL_LINKS } from "../data/site";
 import HomeRepairServiceIcon from "@mui/icons-material/HomeRepairService";
 import PhoneIcon from "@mui/icons-material/Phone";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
-import FacebookIcon from "@mui/icons-material/Facebook";
-import InstagramIcon from "@mui/icons-material/Instagram";
-import GoogleIcon from "@mui/icons-material/Google";
 
-const SOCIAL_LINKS = [
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/p/%E6%B3%A5%E4%BD%9C-%E6%9A%90%E7%BF%94%E9%A3%9B%E7%BF%94%E6%B3%A5%E6%B0%B4%E5%8C%A0-61560625242556/",
-    Icon: FacebookIcon,
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/c0978919652/",
-    Icon: InstagramIcon,
-  },
-  {
-    label: "Google 商家",
-    href: "https://share.google/qdDmtyUFBvFoPcyNG",
-    Icon: GoogleIcon,
-  },
-];
 
 const SERVICES_LINKS = [
   "泥作工程",

@@ -9,29 +9,33 @@ import { fileURLToPath, pathToFileURL } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
-const distIndex = resolve(root, "dist/index.html");
 const ssrDir = resolve(root, "dist-ssr");
+const PAGES = [
+  { page: "home", file: resolve(root, "dist/index.html") },
+  { page: "v2", file: resolve(root, "dist/v2/index.html") },
+];
 
 const { render } = await import(
   pathToFileURL(resolve(ssrDir, "entry-server.js")).href
 );
-const { html, styles } = await render();
 
 const ROOT_TAG = '<div id="root"></div>';
-let template = readFileSync(distIndex, "utf-8");
-if (!template.includes(ROOT_TAG)) {
-  console.error("❌ dist/index.html 找不到空的 <div id=\"root\"></div>，無法預渲染");
-  process.exit(1);
-}
-if (html.length < 5000) {
-  console.error(`❌ 預渲染結果異常短（${html.length} 字元），請檢查 src/entry-server.tsx`);
-  process.exit(1);
+for (const { page, file } of PAGES) {
+  const { html, styles } = await render(page);
+  let template = readFileSync(file, "utf-8");
+  if (!template.includes(ROOT_TAG)) {
+    console.error(`❌ ${file} 找不到空的 <div id="root"></div>，無法預渲染`);
+    process.exit(1);
+  }
+  if (html.length < 5000) {
+    console.error(`❌ ${page} 預渲染結果異常短（${html.length} 字元），請檢查 src/entry-server.tsx`);
+    process.exit(1);
+  }
+  template = template
+    .replace("</head>", `${styles}\n</head>`)
+    .replace(ROOT_TAG, `<div id="root">${html}</div>`);
+  writeFileSync(file, template, "utf-8");
+  console.log(`✅ ${page} 已預渲染（${(html.length / 1024).toFixed(1)} KB HTML）: ${file}`);
 }
 
-template = template
-  .replace("</head>", `${styles}\n</head>`)
-  .replace(ROOT_TAG, `<div id="root">${html}</div>`);
-
-writeFileSync(distIndex, template, "utf-8");
 rmSync(ssrDir, { recursive: true, force: true });
-console.log(`✅ 首頁已預渲染（${(html.length / 1024).toFixed(1)} KB HTML）: ${distIndex}`);

@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import { animated, useSpring } from "@react-spring/web";
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { GALLERY_IMAGES, galleryUrlMap } from "../data/gallery";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 const loadLightbox = () => import("./GalleryLightbox");
@@ -25,75 +26,6 @@ const preloadImage = (src: string) =>
     img.src = src;
   });
 
-// 圖片檔名 → 打包後網址（只取 URL 字串，不會把圖片塞進 JS）。
-// 用 import.meta.glob 而非 new URL(..., import.meta.url)，預渲染（SSR）時才會得到正確網址。
-const galleryUrlMap: Record<string, string> = {};
-const _galleryUrls = import.meta.glob<string>(
-  "../assets/gallery/*.{webp,jpg,jpeg,png}",
-  { eager: true, import: "default" },
-);
-for (const p in _galleryUrls) {
-  galleryUrlMap[p.replace("../assets/gallery/", "")] = _galleryUrls[p];
-}
-
-const GALLERY_IMAGES = [
-  {
-    src: "a.jpg",
-    caption: "廚房粉光、地板硬底貼木紋磚施工案例",
-    alt: "新北蘆洲廚房粉光、地板硬底貼木紋磚施工案例。",
-    category: "打底、粉光、防水、貼磚",
-    detailSrc: "a-progress.webp",
-  },
-  {
-    src: "b.jpg",
-    caption: "浴室貼牆壁、地板磁磚施工案例",
-    alt: "新北蘆洲浴室貼牆壁、地板磁磚施工案例。",
-    category: "打底、防水、貼磚",
-    detailSrc: "b-progress.webp",
-  },
-  {
-    src: "c.jpg",
-    caption: "地坪拆除打底粉光施工案例",
-    alt: "基隆深溪路地坪拆除打底粉光施工案例。",
-    category: "打底、粉光、防水、貼磚",
-    detailSrc: "c-progress.webp",
-  },
-  {
-    src: "d.jpg",
-    caption: "主浴牆壁、地板施工案例",
-    alt: "新北蘆洲主浴牆壁、地板施工案例。",
-    category: "拆除、防水、貼磚",
-    detailSrc: "d-progress.webp",
-  },
-  {
-    src: "e.jpg",
-    caption: "主浴牆壁、地板施工案例",
-    alt: "新北汐止環山路主浴牆壁、地板施工案例。",
-    category: "拆除、打底、防水、貼磚",
-    detailSrc: "e-progress.webp",
-  },
-  {
-    src: "f.jpg",
-    caption: "牆面、地板施工案例",
-    alt: "內湖牆面、地板施工案例。",
-    category: "拆除、打底、防水、貼磚",
-    detailSrc: "f-progress.webp",
-  },
-  {
-    src: "g.jpg",
-    caption: "打底粉光施工案例",
-    alt: "士林打底粉光施工案例。",
-    category: "拆除、打底、粉光、防水、貼磚",
-    detailSrc: "g-progress.webp",
-  },
-  {
-    src: "h.jpg",
-    caption: "廁所牆壁、地板、貼六角磚施工案例",
-    alt: "新北汐止環山路廁所牆壁、地板、貼六角磚施工案例。",
-    category: "拆除、打底、粉光、防水、貼磚",
-    detailSrc: "h-progress.webp",
-  },
-];
 
 interface GalleryImageProps {
   image: (typeof GALLERY_IMAGES)[0] & { alt?: string };
