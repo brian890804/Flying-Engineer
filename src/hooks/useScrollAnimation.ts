@@ -53,10 +53,13 @@ export const useCountAnimation = (
   inView: boolean,
   duration = 1800,
 ): number => {
-  const [count, setCount] = useState(0);
+  // 初始值用最終數字：預渲染的 HTML（爬蟲看到的版本）才會是「20 年」而不是「0 年」。
+  // 進入畫面時才從 0 開始跑動畫（此前區塊是透明的，看不到重設）。
+  const [count, setCount] = useState(target);
 
   useEffect(() => {
     if (!inView) return;
+    setCount(0);
     const startTime = performance.now();
 
     const step = (currentTime: number) => {
