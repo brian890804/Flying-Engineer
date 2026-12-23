@@ -17,20 +17,32 @@ const Hero: React.FC = () => (
     sx={{
       position: "relative",
       overflow: "hidden",
-      pt: { xs: 4, md: 8 },
-      pb: { xs: 8, md: 12 },
+      pt: { xs: 4, md: 5 },
+      pb: { xs: 8, md: 5 },
+      // 電腦版首屏撐滿視窗（73px 為導覽列含底線），內容垂直置中
+      display: { md: "grid" },
+      alignItems: "center",
+      minHeight: { md: "calc(100svh - 73px)" },
+      // 矮螢幕（小筆電）縮小留白，數據才不會被切到
+      "@media (min-width: 900px) and (max-height: 720px)": {
+        py: 2.5,
+        "& .hero-actions": { mb: 3 },
+      },
       // 背景淡淡的木色光暈，取代舊版整片深色遮罩
       color: C.cream,
       background: `radial-gradient(55% 60% at 80% 20%, rgba(196,149,106,0.28) 0%, transparent 70%), radial-gradient(40% 40% at 0% 100%, rgba(123,80,53,0.35) 0%, transparent 70%), ${C.ink}`,
     }}
   >
     {/* 舊版網址錨點 /#hero 相容 */}
-    <Box id="hero" aria-hidden />
+    <Box id="hero" aria-hidden sx={{ position: "absolute", top: 0 }} />
     <Container
       maxWidth="lg"
       sx={{
         display: "grid",
-        gridTemplateColumns: { xs: "1fr", md: "1.1fr 0.9fr" },
+        gridTemplateColumns: {
+          xs: "1fr",
+          md: "minmax(0, 1.1fr) minmax(0, 0.9fr)",
+        },
         gap: { xs: 5, md: 8 },
         alignItems: "center",
       }}
@@ -99,7 +111,10 @@ const Hero: React.FC = () => (
           年以上泥作經驗，報價透明、完工保固，基隆・台北・新北・桃園免費到府估價。
         </Typography>
 
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mb: 6 }}>
+        <Box
+          className="hero-actions"
+          sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mb: 6 }}
+        >
           {/* 電話已在導覽列（手機在底部撥號列），這裡不重複放號碼 */}
           <Button
             component="a"
@@ -176,7 +191,13 @@ const Hero: React.FC = () => (
 
       <Box
         component="figure"
-        sx={{ position: "relative", m: 0, justifySelf: { md: "end" } }}
+        sx={{
+          position: "relative",
+          m: 0,
+          width: "100%",
+          maxWidth: { md: 500 },
+          justifySelf: { md: "end" },
+        }}
       >
         <Box
           component="img"
@@ -188,8 +209,7 @@ const Hero: React.FC = () => (
           sx={{
             display: "block",
             width: "100%",
-            maxWidth: { md: 460 },
-            height: { xs: 420, sm: 520, md: 600 },
+            height: { xs: 420, sm: 520, md: "clamp(440px, 100svh - 200px, 720px)" },
             objectFit: "cover",
             borderRadius: { xs: "28px", md: "36px" },
             boxShadow: "0 40px 80px -30px rgba(0,0,0,0.6)",
